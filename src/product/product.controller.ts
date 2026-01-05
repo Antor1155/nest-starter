@@ -10,10 +10,13 @@ import {
     Post,
     Put,
     Query,
+    ParseUUIDPipe,
+    ValidationPipe,
 } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-prodile-dto';
 import { updateProductDto } from './dto/update-product-dto';
 import { ProductService } from './product.service';
+import type { UUID } from 'crypto';
 
 @Controller('product')
 export class ProductController {
@@ -28,7 +31,7 @@ export class ProductController {
     }
 
     @Get(':id')
-    getProductById(@Param('id') id: string) {
+    getProductById(@Param('id', ParseUUIDPipe) id: UUID) {
         const result: CreateProductDto | undefined =
             this.productService.getProductById(id);
         if (!result) {
@@ -38,13 +41,15 @@ export class ProductController {
     }
 
     @Post()
-    createProduct(@Body() createProductDto: CreateProductDto) {
+    createProduct(
+        @Body(new ValidationPipe()) createProductDto: CreateProductDto,
+    ) {
         return this.productService.createProduct(createProductDto);
     }
 
     @Put(':id')
     updateProduct(
-        @Param('id') id: string,
+        @Param('id', ParseUUIDPipe) id: UUID,
         @Body() updateProductDto: updateProductDto,
     ) {
         return this.productService.updateProduct(id, updateProductDto);
@@ -52,7 +57,7 @@ export class ProductController {
 
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    deleteProduct(@Param('id') id: string) {
+    deleteProduct(@Param('id', ParseUUIDPipe) id: UUID) {
         return this.productService.deleteProduct(id);
     }
 }
